@@ -19,139 +19,154 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.media.AudioClip;
 import javafx.scene.paint.Color;
+import unit.BaseUnit;
+import unit.enemy.EnemyUnit;
 
 public class MapSquare extends StackPane {
 	public static final String SFX_GRASS = "sfx/grass.mp3";
 	public static final String SFX_WOOD = "sfx/wood.mp3";
-	
+
 	private int posX;
 	private int posY;
-	
+
 	private Pane overlayYellow;
 	private Pane overlayRed;
-	
+	private Pane overlayGreen;
+
 	private boolean isClickable;
 	private MapPane mapPane;
 	private int tileCode;
 	private boolean usable;
-	
-	private boolean playerOccupied;
-	private boolean enemyOccupied;
-	
+
+	private boolean isPlayerMoveable;
+	private boolean isActionRequested;
+
+	private BaseUnit unitOccupied;
+
 	private AudioClip sfx;
-	
-	public MapSquare (int tileCode, int x, int y, MapPane mapPane) {
+
+	public MapSquare(int tileCode, int x, int y, MapPane mapPane) {
 		super();
 		this.tileCode = tileCode;
 		this.mapPane = mapPane;
-		playerOccupied = false;
-		enemyOccupied = false;
-		
+
 		setPosX(x);
 		setPosY(y);
-		
+
 		setDisable(true);
 		setPrefHeight(60);
 		setPrefWidth(60);
-		
+
 		switch (tileCode) {
-			case 0 -> { // void
-				usable = false;
-			}
-			case 1 -> { // grass
-				setBackground(new Background(new BackgroundFill(
-					Color.DARKOLIVEGREEN,
-					null,
-					null
-				)));
-				sfx = new AudioClip(ClassLoader.getSystemResource(SFX_GRASS).toExternalForm());
-				usable = true;
-			}
-			case 2 -> { // wood
-				setBackground(new Background(new BackgroundFill(
-					Color.SADDLEBROWN,
-					null,
-					null
-				)));
-				sfx = new AudioClip(ClassLoader.getSystemResource(SFX_WOOD).toExternalForm());
-				usable = true;
-			}
+		case 0 -> { // void
+			usable = false;
 		}
-		
+		case 1 -> { // grass
+			setBackground(new Background(new BackgroundFill(Color.DARKOLIVEGREEN, null, null)));
+			sfx = new AudioClip(ClassLoader.getSystemResource(SFX_GRASS).toExternalForm());
+			usable = true;
+		}
+		case 2 -> { // wood
+			setBackground(new Background(new BackgroundFill(Color.SADDLEBROWN, null, null)));
+			sfx = new AudioClip(ClassLoader.getSystemResource(SFX_WOOD).toExternalForm());
+			usable = true;
+		}
+		}
+
 		overlayYellow = new Pane();
 		overlayYellow.setOpacity(0.5);
-		overlayYellow.setBackground(new Background(new BackgroundFill(
-				Color.YELLOW,
-				CornerRadii.EMPTY,
-				Insets.EMPTY
-			)));
+		overlayYellow.setBackground(new Background(new BackgroundFill(Color.YELLOW, CornerRadii.EMPTY, Insets.EMPTY)));
 		overlayYellow.setVisible(false);
-		
+
 		overlayRed = new Pane();
 		overlayRed.setOpacity(0.5);
-		overlayRed.setBackground(new Background(new BackgroundFill(
-				Color.RED,
-				CornerRadii.EMPTY,
-				Insets.EMPTY
-			)));
+		overlayRed.setBackground(new Background(new BackgroundFill(Color.RED, CornerRadii.EMPTY, Insets.EMPTY)));
 		overlayRed.setVisible(false);
-		
+
+		overlayGreen = new Pane();
+		overlayGreen.setOpacity(0.5);
+		overlayGreen
+				.setBackground(new Background(new BackgroundFill(Color.LIGHTGREEN, CornerRadii.EMPTY, Insets.EMPTY)));
+		overlayGreen.setVisible(false);
+
 		setOnMouseEntered((e) -> {
 			setCursor(Cursor.HAND);
 		});
-		
+
 		setOnMousePressed((e) -> {
 			mapPane.setMouseClick(true);
 		});
-		
+
 		setOnMouseClicked(this::handleMouseClick);
-		
-		getChildren().addAll(overlayRed, overlayYellow);
+
+		getChildren().addAll(overlayRed, overlayYellow, overlayGreen);
 	}
-	
+
 	private void handleMouseClick(Event e) {
-		sfx.play();
-		mapPane.onTileClicked(this);
+		if (isActionRequested) {
+			mapPane.onMapAction(this);
+		} else {
+			sfx.play();
+			mapPane.onPlayerMoved(this);
+		}
 	}
-	
+
 	public void setCanTakeMove() {
-		if (usable && !(playerOccupied || enemyOccupied)) {
+		if (usable && unitOccupied == null) {
+			isPlayerMoveable = true;
 			setDisable(false);
 			setClickable(true);
 			overlayYellow.setVisible(true);
 		}
 	}
-	
+
+	// request map action
+	public void requestMapAction() {
+		isActionRequested = true;
+
+		setDisable(false);
+		setClickable(true);
+		overlayGreen.setVisible(true);
+	}
+
+	public void unrequestMapAction() {
+		isActionRequested = false;
+
+		setDisable(true);
+		setClickable(false);
+		overlayGreen.setVisible(false);
+	}
+
 	public void unsetCanTakeMove() {
+		isPlayerMoveable = false;
 		setDisable(true);
 		setClickable(false);
 		overlayYellow.setVisible(false);
 	}
-	
-	public boolean validMove() {
-		return usable && !(playerOccupied || enemyOccupied);
+
+	public boolean isPlayerValidMove() {
+		return usable && unitOccupied == null;
 	}
-	
-	public boolean validMove(boolean excludePlayer) {
-		return usable && !((playerOccupied && !excludePlayer) || enemyOccupied);
+
+	public boolean isEnemyValidPath() {
+		return usable && !(unitOccupied instanceof EnemyUnit);
 	}
-	
-	
+
+	// -- Enemy --
 	public void setEnemyCanSee() {
 		if (usable) {
 			overlayRed.setVisible(true);
 		}
 	}
-	
+
 	public void unsetEnemyCanSee() {
 		overlayRed.setVisible(false);
 	}
-	
-	
+
 	public void addNode(Node n) {
 		getChildren().add(n);
 	}
-	
+
 	public void removeNode(Node n) {
 		getChildren().remove(n);
 	}
@@ -180,21 +195,22 @@ public class MapSquare extends StackPane {
 		this.isClickable = isClickable;
 	}
 
-	public boolean isPlayerOccupied() {
-		return playerOccupied;
+	public BaseUnit getUnitOccupied() {
+		return unitOccupied;
 	}
 
-	public void setPlayerOccupied(boolean playerOccupied) {
-		this.playerOccupied = playerOccupied;
+	public void setUnitOccupied(BaseUnit unitOccupied) {
+		this.unitOccupied = unitOccupied;
 	}
 
-	public boolean isEnemyOccupied() {
-		return enemyOccupied;
+	public boolean isUsable() {
+		return usable;
 	}
 
-	public void setEnemyOccupied(boolean enemyOccupied) {
-		this.enemyOccupied = enemyOccupied;
+	public void setUsable(boolean usable) {
+		this.usable = usable;
 	}
+
 	
-	
+
 }

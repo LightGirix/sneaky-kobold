@@ -18,7 +18,7 @@ import javafx.scene.text.Text;
 
 public class MainMenu extends VBox {
 	public static final String BGM = "music/mainmenu.mp3";
-	public AudioClip bgmNode;
+	private AudioClip bgmAudioClip;
 	
 	public MainMenu() {
 		
@@ -78,10 +78,10 @@ public class MainMenu extends VBox {
 		
 		getChildren().addAll(title, play, exit);
 		
-		bgmNode = new AudioClip(ClassLoader.getSystemResource(BGM).toExternalForm());
-		bgmNode.setVolume(0.1);
-		bgmNode.setCycleCount(AudioClip.INDEFINITE);
-		bgmNode.play();
+		bgmAudioClip = new AudioClip(ClassLoader.getSystemResource(BGM).toExternalForm());
+		bgmAudioClip.setVolume(0.1);
+		bgmAudioClip.setCycleCount(AudioClip.INDEFINITE);
+		bgmAudioClip.play();
 		
 	}
 	
@@ -95,6 +95,6 @@ public class MainMenu extends VBox {
 	}
 	
 	public void stopBGM() {
-		bgmNode.stop();
+		bgmAudioClip.stop();
 	}
 }

@@ -26,6 +26,7 @@ public class MapPane extends Pane {
 	public static final double ZOOM_OUT_SCALE_LIMIT = 0.75;
 
 	private PlayerUnit playerUnit;
+	private ArrayList<EnemyUnit> enemyUnits = new ArrayList<>();
 
 	private double mouseX, mouseY;
 	private double scaleFactor = 1.0; // Default scale
@@ -33,6 +34,10 @@ public class MapPane extends Pane {
 	private GridPane gridPane;
 
 	private ArrayList<ArrayList<MapSquare>> allCells;
+	
+	private ArrayList<MapSquare> playerMoveableTiles;
+	private ArrayList<MapSquare> requestedTiles;
+	private ArrayList<MapSquare> enemySeeableTiles = new ArrayList<>();
 
 	private boolean isMouseClick = false;
 	private GameUI gameUI;
@@ -196,34 +201,110 @@ public class MapPane extends Pane {
 		gridPane.add(playerUnit, playerUnit.getPosX(), playerUnit.getPosY());
 		playerUnit.toFront();
 
-		cell.setPlayerOccupied(true);
+		cell.setUnitOccupied(playerUnit);
 	}
 
 	public void addEnemyUnit(EnemyUnit enemyUnit) {
+		enemyUnits.add(enemyUnit);
 		MapSquare cell = getCellByPos(enemyUnit.getPosX(), enemyUnit.getPosY());
-		gridPane.add(enemyUnit, enemyUnit.getPosX(), enemyUnit.getPosY());
-		cell.setEnemyOccupied(true);
+		cell.addNode(enemyUnit);
+//		gridPane.add(enemyUnit, enemyUnit.getPosX(), enemyUnit.getPosY());
+		cell.setUnitOccupied(enemyUnit);
 	}
 
 	public void addTreasureUnit(TreasureUnit treasureUnit) {
 		MapSquare cell = getCellByPos(treasureUnit.getPosX(), treasureUnit.getPosY());
 		cell.addNode(treasureUnit);
 	}
+	
+	public void setPlayerMoveableTiles(ArrayList<MapSquare> tiles) {
+		if (playerMoveableTiles != null) {
+			for (MapSquare m : playerMoveableTiles) {
+				m.unsetCanTakeMove();
+			}
+		}
+		
+		playerMoveableTiles = tiles;
+		for (MapSquare mapSquare : tiles) {
+			mapSquare.setCanTakeMove();
+		}
+	}
+	
+	public void setEnemySeeableTiles() {
+		if (enemySeeableTiles != null) {
+			for (MapSquare m : enemySeeableTiles) {
+				m.unsetEnemyCanSee();
+			}
+		}
+		
+		for (EnemyUnit eu : enemyUnits) {
+			for (MapSquare mapSquare : eu.getSeeableSquare(this)) {
+				enemySeeableTiles.add(mapSquare);
+				mapSquare.setEnemyCanSee();
+			}
+		}
+	}
+	
+	// Map Action Request
+	public void requestMapAction(ArrayList<MapSquare> tiles) {
+		if (playerMoveableTiles != null) {
+			for (MapSquare m : playerMoveableTiles) {
+				m.unsetCanTakeMove();
+			}
+		}
+		
+		for (EnemyUnit eu : enemyUnits) {
+			for (MapSquare mapSquare : eu.getSeeableSquare(this)) {
+				mapSquare.unsetEnemyCanSee();
+			}
+		}
+		
+		requestedTiles = tiles;
+		for (MapSquare mapSquare : tiles) {
+			mapSquare.requestMapAction();
+		}
+	}
+	
+	public void unrequestMapAction() {
+		for (MapSquare mapSquare : requestedTiles) {
+			mapSquare.unrequestMapAction();
+		}
+		requestedTiles = null;
+		
+		for (MapSquare m : playerMoveableTiles) {
+			m.setCanTakeMove();
+		}
+		
+		for (EnemyUnit eu : enemyUnits) {
+			for (MapSquare mapSquare : eu.getSeeableSquare(this)) {
+				mapSquare.setEnemyCanSee();
+			}
+		}
+	}
+	
+	public void onMapAction(MapSquare mapSquare) {
+		unrequestMapAction();
+		
+		GameLogic.getInstance().onMapAction(mapSquare);
+	}
 
-	public void onTileClicked(MapSquare mapSquare) {
-		for (MapSquare m : playerUnit.getMoveableSquare(this)) {
+	public void onPlayerMoved(MapSquare mapSquare) {
+		GameLogic.getInstance().handlePlayerUnitMoving();
+		
+		for (MapSquare m : playerMoveableTiles) {
 			m.unsetCanTakeMove();
 		}
+		playerMoveableTiles = null;
 
 		MapSquare oldCell = getCellByPos(playerUnit.getPosX(), playerUnit.getPosY());
-		oldCell.setPlayerOccupied(false);
+		oldCell.setUnitOccupied(null);
 
 		double xdiff = getNodePos(mapSquare).getMinX() - getNodePos(oldCell).getMinX();
 		double ydiff = getNodePos(mapSquare).getMinY() - getNodePos(oldCell).getMinY();
 
 		TranslateTransition trans = new TranslateTransition(Duration.millis(200), playerUnit);
-		trans.setToX(xdiff / scaleFactor); // Move to another position
-		trans.setToY(ydiff / scaleFactor); // Move to another position
+		trans.setToX(xdiff / scaleFactor);
+		trans.setToY(ydiff / scaleFactor);
 		trans.play();
 
 		trans.setOnFinished((e) -> {
@@ -233,15 +314,18 @@ public class MapPane extends Pane {
 
 			gridPane.add(playerUnit, mapSquare.getPosX(), mapSquare.getPosY());
 			playerUnit.toFront();
-
-			mapSquare.setPlayerOccupied(true);
-			GameLogic.getInstance().handlePlayerUnitMove(mapSquare.getPosX(), mapSquare.getPosY());
+			
+			mapSquare.setUnitOccupied(playerUnit);
+			GameLogic.getInstance().handlePlayerUnitMoved(mapSquare.getPosX(), mapSquare.getPosY());
 		});
 	}
 
 	public void enemyMove(EnemyUnit enemyUnit, MapSquare mapSquare) {
 		MapSquare oldCell = getCellByPos(enemyUnit.getPosX(), enemyUnit.getPosY());
-		oldCell.setEnemyOccupied(false);
+		oldCell.removeNode(enemyUnit);
+		oldCell.setUnitOccupied(null);
+		
+		gridPane.add(enemyUnit, enemyUnit.getPosX(), enemyUnit.getPosY());
 
 		double xdiff = getNodePos(mapSquare).getMinX() - getNodePos(oldCell).getMinX();
 		double ydiff = getNodePos(mapSquare).getMinY() - getNodePos(oldCell).getMinY();
@@ -255,49 +339,14 @@ public class MapPane extends Pane {
 			enemyUnit.setTranslateX(0);
 			enemyUnit.setTranslateY(0);
 			gridPane.getChildren().remove(enemyUnit);
-
-			gridPane.add(enemyUnit, mapSquare.getPosX(), mapSquare.getPosY());
-			enemyUnit.toFront();
+			mapSquare.addNode(enemyUnit);
 
 		});
-		mapSquare.setEnemyOccupied(true);
+		mapSquare.setUnitOccupied(enemyUnit);
 	}
 
 	public void setMouseClick(boolean isMouseClick) {
 		this.isMouseClick = isMouseClick;
 	}
 
-}
-
-class Position2 {
-	private double x;
-	private double y;
-
-	public Position2() {
-	}
-
-	public Position2(double x, double y) {
-		setX(x);
-		setY(y);
-	}
-
-	public Position2 add(Position2 p2) {
-		return new Position2(getX() + p2.getX(), getY() + p2.getY());
-	}
-
-	public double getX() {
-		return x;
-	}
-
-	public void setX(double x) {
-		this.x = x;
-	}
-
-	public double getY() {
-		return y;
-	}
-
-	public void setY(double y) {
-		this.y = y;
-	}
 }

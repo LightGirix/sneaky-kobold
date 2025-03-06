@@ -14,10 +14,11 @@ public class GameUI extends StackPane {
 	public static final String FAIL = "sfx/fail.mp3";
 	public static final String COMPLETED = "sfx/completed.mp3";
 	
-	public AudioClip bgmNode;
+	private AudioClip bgmAudioClip;
 	
 	private MapPane mapPane;
 	private InfoSidebar infoSidebar;
+	private ControlSidebar controlSidebar;
 	private LevelCompleted levelCompleted;
 	private LevelFail levelFailed;
 	private GameMenu gameMenu;
@@ -35,8 +36,8 @@ public class GameUI extends StackPane {
     	infoSidebar = new InfoSidebar();
     	borderPane.setLeft(infoSidebar);
     	
-    	ControlSidebar cb = new ControlSidebar();
-    	borderPane.setRight(cb);
+    	controlSidebar = new ControlSidebar();
+    	borderPane.setRight(controlSidebar);
     	
     	levelCompleted = new LevelCompleted(this);
     	levelFailed = new LevelFail(this);
@@ -54,10 +55,10 @@ public class GameUI extends StackPane {
     		}
     	});
     	
-    	bgmNode = new AudioClip(ClassLoader.getSystemResource(BGM).toExternalForm());
-		bgmNode.setVolume(0.2);
-		bgmNode.setCycleCount(AudioClip.INDEFINITE);
-		bgmNode.play();
+    	bgmAudioClip = new AudioClip(ClassLoader.getSystemResource(BGM).toExternalForm());
+    	bgmAudioClip.setVolume(0.2);
+    	bgmAudioClip.setCycleCount(AudioClip.INDEFINITE);
+    	bgmAudioClip.play();
 	}
 	
 	public void startGame(String mapUrl, PlayerUnit playerUnit) {
@@ -67,6 +68,7 @@ public class GameUI extends StackPane {
 		mapPane.mapSetCenter();
 		
 		infoSidebar.setupUI();
+		controlSidebar.setupSkill(playerUnit.getSkillMap());
 	}
 	
 	public void restartGame() {
@@ -99,11 +101,19 @@ public class GameUI extends StackPane {
 	}
 	
 	public void stopBGM() {
-		bgmNode.stop();
+		bgmAudioClip.stop();
 	}
 
 	public PlayerUnit getPlayerUnit() {
 		return playerUnit;
+	}
+
+	public ControlSidebar getControlSidebar() {
+		return controlSidebar;
+	}
+
+	public void setControlSidebar(ControlSidebar controlSidebar) {
+		this.controlSidebar = controlSidebar;
 	}
 	
 	
