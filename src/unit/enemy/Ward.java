@@ -27,8 +27,9 @@ public class Ward extends EnemyUnit {
 
 	@Override
 	public ArrayList<MapSquare> getSeeableSquare(MapPane mapPane) {
+		if (!isSeeable) return new ArrayList<MapSquare>();
+		
 		int turn = GameLogic.getInstance().getGameTurnCount();
-		if (unseeableTurn >= turn) return new ArrayList<MapSquare>();
 		
 		ArrayList<ArrayList<MapSquare>> all = mapPane.getAllCells();
 		ArrayList<MapSquare> tmp = new ArrayList<MapSquare>();

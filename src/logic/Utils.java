@@ -6,49 +6,43 @@ import gui.MapPane;
 import gui.MapSquare;
 
 public class Utils {
-	public static ArrayList<MapSquare> getWalkable(MapPane mapPane, int posX, int posY) {
+	// DDA Algorithm
+	public static ArrayList<MapSquare> getWalkable(MapPane mapPane, int posX, int posY, int r) {
 		ArrayList<ArrayList<MapSquare>> all = mapPane.getAllCells();
 		ArrayList<MapSquare> tmp = new ArrayList<>();
 		
 		int maxX = all.get(0).size();
 		int maxY = all.size();
 
-		for (int y = -1; y <= 1; y++) {
-			for (int x = -1; x <= 1; x++) {
-				int newX = posX + x;
-				int newY = posY + y;
-
-				if (newX >= 0 && newX < maxX && newY >= 0 && newY < maxY) {
-
-					MapSquare sq = all.get(newY).get(newX);
-					if (x != 0 && y != 0) {
-						if (sq.isUsable()) {
-							tmp.add(sq);
-
-							if (newY + y >= 0 && newY + y < maxY && newX + x >= 0 && newX + x < maxX
-									&& all.get(newY + y).get(newX + x).isUsable())
-								tmp.add(all.get(newY + y).get(newX + x));
-						}
-					}
-
-					if (x != 0 || y != 0) {
-						if (sq.isUsable()) {
-							tmp.add(sq);
-
-							if (x != 0) {
-								
-								if (newX + x >= 0 && newX + x < maxX && all.get(newY).get(newX + x).isUsable())
-									tmp.add(all.get(newY).get(newX + x));
-							}
-							if (y != 0) {
-								if (newY + y >= 0 && newY + y < maxY && all.get(newY + y).get(newX).isUsable())
-									tmp.add(all.get(newY + y).get(newX));
-							}
-						}
-					}
+		for (int y = -r; y <= r; y++) {
+			for (int x = -r; x <= r; x++) {
+				int dx = x;
+				int dy = y;
+				
+				int step = Math.max(Math.abs(dx), Math.abs(dy));
+				
+				double xInc = dx / (double) step;
+				double yInc = dy / (double) step;
+				
+				double baseX = posX;
+				double baseY = posY;
+				
+				for (int i = 0; i < step; i++) {
+					baseX = baseX + xInc;
+					baseY = baseY + yInc;
+					
+					int xIdx = (int) Math.round(baseX);
+					int yIdx = (int) Math.round(baseY);
+					
+					
+					if (xIdx < 0 || xIdx >= maxX || yIdx < 0 || yIdx >= maxY) break;
+					if (!all.get(yIdx).get(xIdx).isUsable()) break;
+					
+					tmp.add(all.get(yIdx).get(xIdx));
 				}
-			} // end for
-		} // end for
+			}
+		}
+		
 		return tmp;
 	}
 }

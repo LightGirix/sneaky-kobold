@@ -7,19 +7,19 @@ import gui.MapSquare;
 import unit.*;
 
 public abstract class EnemyUnit extends BaseUnit implements Moveable, Seeable {
-	protected int unmovableTurn = -1;
-	protected int unseeableTurn = -1;
+	protected boolean isMovable = true;
+	protected boolean isSeeable = true;
 	
 	public EnemyUnit(String name, String URL) {
 		super(name, URL, "Enemy");
 	}
 	
-	public void setUnmovableTurn(int unmovableTurn) {
-		this.unmovableTurn = unmovableTurn;
+	public void setMovable(boolean isMovable) {
+		this.isMovable = isMovable;
 	}
-	
-	public void setUnseeableTurn(int unseeableTurn) {
-		this.unseeableTurn = unseeableTurn;
+
+	public void setSeeable(boolean isSeeable) {
+		this.isSeeable = isSeeable;
 	}
 
 	@Override

@@ -12,11 +12,7 @@ import gui.MapSquare;
 import io.MapParser;
 import skills.Skill;
 import skills.SkillList;
-import unit.BaseUnit;
 import unit.enemy.EnemyUnit;
-import unit.enemy.PatrolScout;
-import unit.enemy.PatrolSoldier;
-import unit.enemy.Ward;
 import unit.player.PlayerUnit;
 import unit.utils.TreasureUnit;
 
@@ -25,8 +21,6 @@ public class GameLogic {
 	private GameUI gameUI;
 	private MapPane mapPane;
 
-	private int mapWidth;
-	private int mapHeight;
 	private PlayerUnit playerUnit;
 	private List<EnemyUnit> enemyUnits;
 	private TreasureUnit treasureUnit;
@@ -36,7 +30,7 @@ public class GameLogic {
 	private int gameTurnCount;
 
 	private GameTurn gameTurn;
-
+	
 	private GameLogic() {
 		instance = this;
 	}
@@ -70,7 +64,6 @@ public class GameLogic {
 	}
 
 	public void updateGameTurn() {
-
 		if (gameTurn == GameTurn.PLAYER) {
 			// Update Enemy Seeable
 //			System.out.println(gameTurnCount);
@@ -81,7 +74,7 @@ public class GameLogic {
 				return;
 			}
 
-			playerUnit.deactivateAllSkill();
+			playerUnit.updateSkillTurn();
 			skill = null;
 
 			ArrayList<MapSquare> clickable = playerUnit.getMoveableSquare(mapPane);
@@ -90,18 +83,18 @@ public class GameLogic {
 			gameUI.getControlSidebar().onNewTurn();
 
 		} else if (gameTurn == GameTurn.ENEMY) {
-			// TODO: Add Enemy Logic
 
 			for (EnemyUnit eu : enemyUnits) {
-				// unset last Seeable tile
-//				for (MapSquare mapSquare : eu.getSeeableSquare(mapPane)) {
-//					mapSquare.unsetEnemyCanSee();
-//				}
 				// Enemy Walk
-				MapSquare targetSquare = mapPane.getCellByPos(playerUnit.getPosX(), playerUnit.getPosY());
-
 				ArrayList<MapSquare> walkable = eu.getMoveableSquare(mapPane);
 				if (walkable.size() > 0) {
+
+					MapSquare targetSquare = mapPane.getCellByPos(playerUnit.getPosX(), playerUnit.getPosY());
+
+					// Distract;
+					if (playerUnit.isSkillActivated(SkillList.DISTRACT_POD)) {
+						targetSquare = playerUnit.getSkill(SkillList.DISTRACT_POD).getTargetSquare();
+					}
 
 					int minDistance = Integer.MAX_VALUE;
 					MapSquare minSquare;
@@ -113,7 +106,7 @@ public class GameLogic {
 						minSquare = walkable.get(0);
 						for (MapSquare sq : walkable) {
 							int dist = bfsSquarePane(sq, targetSquare);
-							if (dist < minDistance && dist > 0) {
+							if (dist < minDistance && dist >= 0) {
 								minDistance = dist;
 								minSquare = sq;
 							}
@@ -131,35 +124,50 @@ public class GameLogic {
 	}
 
 	public void handlePlayerSkill(SkillList sl) {
+		Skill sk = playerUnit.getSkill(sl);
 		skill = sl;
-		playerUnit.activateSkill(sl);
 
 		switch (sl) {
+			case CAMOUFLAGE -> {
+				playerUnit.activateSkill(sl, 1);
+				playerUnit.setOpacity(0.5);
+				sk.setCallback(() -> {
+					playerUnit.setOpacity(1);
+				});
+			}
 			case DASH -> {
+				playerUnit.activateSkill(sl, 1);
 				ArrayList<MapSquare> clickable = playerUnit.getMoveableSquare(mapPane);
 				mapPane.setPlayerMoveableTiles(clickable);
 			}
 			case ROARING_POD -> {
-	
+				playerUnit.activateSkill(sl, 2);
+				ArrayList<MapSquare> mapSqArr = Utils.getWalkable(mapPane, playerUnit.getPosX(), playerUnit.getPosY(), 3);
+				mapPane.requestMapAction(mapSqArr);
 			}
 			case DISTRACT_POD -> {
+				playerUnit.activateSkill(sl, 2);
+				ArrayList<MapSquare> mapSqArr = Utils.getWalkable(mapPane, playerUnit.getPosX(), playerUnit.getPosY(), 3);
+				mapPane.requestMapAction(mapSqArr);
 			}
 			case SLEEP_SPELL -> {
+				playerUnit.activateSkill(sl, 2);
 				ArrayList<MapSquare> tmp = new ArrayList<>();
 				for (EnemyUnit eu : this.enemyUnits) {
 					tmp.add(mapPane.getCellByPos(eu.getPosX(), eu.getPosY()));
 				}
 				mapPane.requestMapAction(tmp);
 			}
-			case INCAPACITATE -> {
-	
-			}
 			case FLASH -> {
-				ArrayList<MapSquare> mapSqArr = Utils.getWalkable(mapPane, playerUnit.getPosX(), playerUnit.getPosY());
+				playerUnit.activateSkill(sl, 2);
+				ArrayList<MapSquare> mapSqArr = Utils.getWalkable(mapPane, playerUnit.getPosX(), playerUnit.getPosY(), 2);
 				for (MapSquare mapSquare : mapSqArr) {
 					if (mapSquare.getUnitOccupied() instanceof EnemyUnit) {
 						EnemyUnit eu = (EnemyUnit) mapSquare.getUnitOccupied();
-						eu.setUnseeableTurn(gameTurnCount + 2);
+						eu.setSeeable(false);
+						sk.setCallback(() -> {
+							eu.setSeeable(true);
+						});
 						mapPane.setEnemySeeableTiles();
 					}
 				}
@@ -168,14 +176,31 @@ public class GameLogic {
 	}
 
 	public void onMapAction(MapSquare mapSqaure) {
+		Skill sk = playerUnit.getSkill(skill);
+		
 		switch (skill) {
 			case SLEEP_SPELL -> {
 				EnemyUnit eu = (EnemyUnit) mapSqaure.getUnitOccupied();
-				eu.setUnmovableTurn(gameTurnCount + 2);
-				eu.setUnseeableTurn(gameTurnCount + 2);
+				eu.setMovable(false);
+				eu.setSeeable(false);
+				
+				sk.setCallback(() -> {
+					eu.setMovable(true);
+					eu.setSeeable(true);
+				});
 	
 				mapPane.setEnemySeeableTiles();
 			}
+			case DISTRACT_POD -> {
+				sk.setTargetSquare(mapSqaure);
+			}
+			case ROARING_POD -> {
+				mapSqaure.setEnemyCanWalk(true);
+				sk.setCallback(() -> {
+					mapSqaure.setEnemyCanWalk(false);
+				});
+			}
+			default -> {}
 		}
 	}
 
@@ -231,16 +256,6 @@ public class GameLogic {
 		return false;
 	}
 
-	static class Cell {
-		int x, y, steps;
-
-		Cell(int x, int y, int s) {
-			this.x = x;
-			this.y = y;
-			this.steps = s;
-		}
-	}
-
 	public int bfsSquarePane(MapSquare from, MapSquare to) {
 		int[][] directions = { { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }; // Right, Left, Down, Up
 		ArrayList<ArrayList<MapSquare>> cellList = mapPane.getAllCells();
@@ -251,27 +266,27 @@ public class GameLogic {
 		int rows = cellList.size();
 		int cols = cellList.get(0).size();
 
-		Queue<Cell> queue = new LinkedList<>();
+		Queue<int[]> queue = new LinkedList<>();
 		boolean[][] visited = new boolean[rows][cols];
 
-		queue.add(new Cell(from.getPosX(), from.getPosY(), 0)); // Start from MapSquare "from" with 0 steps
+		queue.add(new int[]{from.getPosX(), from.getPosY(), 0}); // Start from MapSquare "from" with 0 steps
 		visited[from.getPosY()][from.getPosX()] = true;
 
 		while (!queue.isEmpty()) {
-			Cell current = queue.poll();
+			int[] current = queue.poll();
 
-			if (current.x == toX && current.y == toY) {
-				return current.steps;
+			if (current[0] == toX && current[1] == toY) {
+				return current[2];
 			}
 
 			for (int[] dir : directions) {
-				int newX = current.x + dir[1];
-				int newY = current.y + dir[0];
+				int newX = current[0] + dir[1];
+				int newY = current[1] + dir[0];
 
 				if (newY >= 0 && newY < rows && newX >= 0 && newX < cols) {
 					MapSquare newCell = mapPane.getCellByPos(newX, newY);
 					if (newCell.isEnemyValidPath() && !visited[newY][newX]) {
-						queue.add(new Cell(newX, newY, current.steps + 1));
+						queue.add(new int[]{newX, newY, current[2] + 1});
 						visited[newY][newX] = true;
 					}
 				}
@@ -293,36 +308,8 @@ public class GameLogic {
 		return gameTurnCount;
 	}
 
-	public int getMapWidth() {
-		return mapWidth;
-	}
-
-	public int getMapHeight() {
-		return mapHeight;
-	}
-
-	public MapPane getMapPane() {
-		return mapPane;
-	}
-
-	public void setMapPane(MapPane mapPane) {
-		this.mapPane = mapPane;
-	}
-
 	public PlayerUnit getPlayerUnit() {
 		return playerUnit;
-	}
-
-	public void setPlayerUnit(PlayerUnit playerUnit) {
-		this.playerUnit = playerUnit;
-	}
-
-	public List<EnemyUnit> getEnemyUnits() {
-		return enemyUnits;
-	}
-
-	public void setEnemyUnits(List<EnemyUnit> enemyUnits) {
-		this.enemyUnits = enemyUnits;
 	}
 
 }

@@ -1,20 +1,10 @@
 package gui;
 
-import javafx.event.Event;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundImage;
-import javafx.scene.layout.BackgroundPosition;
-import javafx.scene.layout.BackgroundRepeat;
-import javafx.scene.layout.BackgroundSize;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.media.AudioClip;
 import javafx.scene.text.Text;
@@ -64,16 +54,16 @@ public class LevelSelector extends VBox {
 		
 		a.setContent(container);
 		
-		addLevel(1, "maps/1.txt");
-		addLevel(2, "maps/2.txt");
-		addLevel(3, "maps/3.txt");
-		addLevel(4, "maps/4.txt");
-		addLevel(5, "maps/5.txt");
+		addLevel(1, "Forest Clearing 1", "maps/1.txt");
+		addLevel(2, "Forest Clearing 2", "maps/2.txt");
+		addLevel(3, "Forest Chasm", "maps/3.txt");
+		addLevel(4, "Forest Labyrinth", "maps/4.txt");
+		addLevel(5, "Forest Lush Cave", "maps/5.txt");
 		
 		getChildren().add(a);
 	}
 	
-	private void addLevel(int level, String mapUrl) {
+	private void addLevel(int level, String description, String mapUrl) {
 		AnchorPane box = new AnchorPane();
 		box.setPrefHeight(150);
 		box.setMaxWidth(500);
@@ -88,24 +78,33 @@ public class LevelSelector extends VBox {
 		
 		Text text = new Text("Level " + level);
 		text.setStyle("""
-				-fx-font-size: 35px;
+				-fx-font-size: 40px;
                 -fx-fill: white;
                 -fx-font-weight: bold;
                 -fx-stroke: black;
                 -fx-stroke-width: 1px;
-                -fx-padding: 0px 0px;
 				""");
-		box.getChildren().add(text);
+		
+		Label desc = new Label(description);
+		desc.setStyle("""
+				-fx-font-size: 20px;
+                -fx-fill: white;
+				""");
+		
+		AnchorPane.setTopAnchor(desc, 50.0);
+		AnchorPane.setLeftAnchor(desc, -30.0);
+		
+		box.getChildren().addAll(text, desc);
 		
 		AudioClip hoverSound = new AudioClip(ClassLoader.getSystemResource(HOVER_SFX).toExternalForm());
 		
-		box.setOnMouseEntered((e) -> {
+		box.setOnMouseEntered((_) -> {
 			box.setCursor(Cursor.HAND);
 			hoverSound.play();
 		});
 		
 		
-		box.setOnMouseClicked((e) -> onSelectHandler(mapUrl));
+		box.setOnMouseClicked((_) -> onSelectHandler(mapUrl));
 		
 		AnchorPane.setTopAnchor(text, 0.0);
 		AnchorPane.setLeftAnchor(text, -30.0);

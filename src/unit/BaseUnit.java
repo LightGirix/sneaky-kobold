@@ -1,9 +1,5 @@
 package unit;
 
-import java.util.ArrayList;
-
-import gui.MapPane;
-import gui.MapSquare;
 import javafx.scene.image.Image;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundImage;
@@ -39,11 +35,11 @@ public abstract class BaseUnit extends Pane {
 	}
 	
 	public String getCharacterUrl() {
-		if (unitType == "Player") {
+		if (unitType.equals("Player")) {
 			return "kobold/" + imageUrl;
-		} else if (unitType == "Enemy") {
+		} else if (unitType.equals("Enemy")) {
 			return "enemy/" + imageUrl;
-		} else if (unitType == "utils") {
+		} else if (unitType.equals("Utils")) {
 			return "utils/" + imageUrl;
 		}
 		

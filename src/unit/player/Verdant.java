@@ -14,36 +14,20 @@ public class Verdant extends PlayerUnit {
 		super("Verdant", URL);
 		addSkill(SkillList.CAMOUFLAGE, "Camouflage",
 				"Enemies can't see you even within their eyesight, wears off on your next turn.", 4);
-		addSkill(SkillList.DASH, "Dash", "You can move two tiles instead of one for once this turn.", 4);
-	}
-
-	@Override
-	public void activateSkill(SkillList skillList) {
-		if (skillList == SkillList.CAMOUFLAGE) {
-			setOpacity(0.5);
-		}
-		super.activateSkill(skillList);
-	}
-
-	@Override
-	public void deactivateSkill(SkillList skillList) {
-		if (skillList == SkillList.CAMOUFLAGE) {
-			setOpacity(1);
-		}
-		super.deactivateSkill(skillList);
+		addSkill(SkillList.DASH, "Dash", "You can move two tiles instead of one for once this turn.", 5);
 	}
 
 	@Override
 	public ArrayList<MapSquare> getMoveableSquare(MapPane mapPane) {
-		if (getSkillMap().get(SkillList.DASH).isActivated()) {
-			return Utils.getWalkable(mapPane, getPosX(), getPosY());
+		if (getSkill(SkillList.DASH).isActivated()) {
+			return Utils.getWalkable(mapPane, getPosX(), getPosY(), 2);
 		} else {
 			return super.getMoveableSquare(mapPane);
 		}
 	}
 
 	@Override
-	public PlayerUnit clone() {
+	public Verdant clone() {
 		return new Verdant();
 	}
 }

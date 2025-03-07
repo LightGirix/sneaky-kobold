@@ -61,11 +61,11 @@ public class LevelCompleted extends VBox {
                 "-fx-padding: 0px 40px;" +
                 "-fx-background-radius: 10px;");
 		
-		Restart.setOnMouseClicked((e) -> {
+		Restart.setOnMouseClicked((_) -> {
 			gameUI.restartGame();
 		});
 		
-		mainMenu.setOnMouseClicked((e) -> {
+		mainMenu.setOnMouseClicked((_) -> {
 			gameUI.stopBGM();
 			Main.changeScene(new MainMenu());
 		});

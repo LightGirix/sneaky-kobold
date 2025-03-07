@@ -34,10 +34,16 @@
 0.35
 
 <Player>
-0,29
+1,25
 
 <Enemy>
-PatrolScout,28,1
+PatrolScout,27,1
+PatrolSoldier,3,12
+Ward,16,15
+Ward,15,16
+Ward,19,23
+Ward,10,11
+PatrolSoldier,0,29
 
 <Treasure>
 15,15

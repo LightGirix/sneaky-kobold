@@ -69,16 +69,16 @@ public class GameMenu extends VBox {
                 "-fx-padding: 0px 40px;" +
                 "-fx-background-radius: 10px;");
 		
-		resume.setOnMouseClicked((e) -> {
+		resume.setOnMouseClicked((_) -> {
 			hide();
 			gameUI.requestFocus();
 		});
 		
-		restart.setOnMouseClicked((e) -> {
+		restart.setOnMouseClicked((_) -> {
 			gameUI.restartGame();
 		});
 		
-		mainMenu.setOnMouseClicked((e) -> {
+		mainMenu.setOnMouseClicked((_) -> {
 			gameUI.stopBGM();
 			Main.changeScene(new MainMenu());
 		});

@@ -1,20 +1,12 @@
 package gui;
 
-import java.util.ArrayList;
-
 import javafx.event.Event;
 import javafx.geometry.Insets;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
-import javafx.scene.image.Image;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.BackgroundImage;
-import javafx.scene.layout.BackgroundPosition;
-import javafx.scene.layout.BackgroundRepeat;
-import javafx.scene.layout.BackgroundSize;
 import javafx.scene.layout.CornerRadii;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.media.AudioClip;
@@ -32,6 +24,7 @@ public class MapSquare extends StackPane {
 	private Pane overlayYellow;
 	private Pane overlayRed;
 	private Pane overlayGreen;
+	private Pane overlayGray;
 
 	private boolean isClickable;
 	private MapPane mapPane;
@@ -40,10 +33,12 @@ public class MapSquare extends StackPane {
 
 	private boolean isPlayerMoveable;
 	private boolean isActionRequested;
+	
+	private boolean enemyCanWalk;
 
 	private BaseUnit unitOccupied;
 
-	private AudioClip sfx;
+	private AudioClip moveSfx;
 
 	public MapSquare(int tileCode, int x, int y, MapPane mapPane) {
 		super();
@@ -63,12 +58,12 @@ public class MapSquare extends StackPane {
 		}
 		case 1 -> { // grass
 			setBackground(new Background(new BackgroundFill(Color.DARKOLIVEGREEN, null, null)));
-			sfx = new AudioClip(ClassLoader.getSystemResource(SFX_GRASS).toExternalForm());
+			moveSfx = new AudioClip(ClassLoader.getSystemResource(SFX_GRASS).toExternalForm());
 			usable = true;
 		}
 		case 2 -> { // wood
 			setBackground(new Background(new BackgroundFill(Color.SADDLEBROWN, null, null)));
-			sfx = new AudioClip(ClassLoader.getSystemResource(SFX_WOOD).toExternalForm());
+			moveSfx = new AudioClip(ClassLoader.getSystemResource(SFX_WOOD).toExternalForm());
 			usable = true;
 		}
 		}
@@ -88,25 +83,31 @@ public class MapSquare extends StackPane {
 		overlayGreen
 				.setBackground(new Background(new BackgroundFill(Color.LIGHTGREEN, CornerRadii.EMPTY, Insets.EMPTY)));
 		overlayGreen.setVisible(false);
+		
+		overlayGray = new Pane();
+		overlayGray.setOpacity(0.5);
+		overlayGray
+				.setBackground(new Background(new BackgroundFill(Color.DARKGRAY, CornerRadii.EMPTY, Insets.EMPTY)));
+		overlayGray.setVisible(false);
 
-		setOnMouseEntered((e) -> {
+		setOnMouseEntered((_) -> {
 			setCursor(Cursor.HAND);
 		});
 
-		setOnMousePressed((e) -> {
+		setOnMousePressed((_) -> {
 			mapPane.setMouseClick(true);
 		});
 
 		setOnMouseClicked(this::handleMouseClick);
 
-		getChildren().addAll(overlayRed, overlayYellow, overlayGreen);
+		getChildren().addAll(overlayRed, overlayYellow, overlayGreen, overlayGray);
 	}
 
 	private void handleMouseClick(Event e) {
 		if (isActionRequested) {
 			mapPane.onMapAction(this);
-		} else {
-			sfx.play();
+		} else if (isPlayerMoveable) {
+			moveSfx.play();
 			mapPane.onPlayerMoved(this);
 		}
 	}
@@ -147,9 +148,13 @@ public class MapSquare extends StackPane {
 	public boolean isPlayerValidMove() {
 		return usable && unitOccupied == null;
 	}
+	
+	public boolean isEnemyValidMove() {
+		return usable && unitOccupied == null && !enemyCanWalk;
+	}
 
 	public boolean isEnemyValidPath() {
-		return usable && !(unitOccupied instanceof EnemyUnit);
+		return usable && !(unitOccupied instanceof EnemyUnit) && !enemyCanWalk;
 	}
 
 	// -- Enemy --
@@ -211,6 +216,15 @@ public class MapSquare extends StackPane {
 		this.usable = usable;
 	}
 
+	public void setEnemyCanWalk(boolean enemyCanWalk) {
+		this.enemyCanWalk = enemyCanWalk;
+		if (enemyCanWalk) {
+			overlayGray.setVisible(true);
+		} else {
+			overlayGray.setVisible(false);
+		}
+	}
 	
-
+	
+	
 }

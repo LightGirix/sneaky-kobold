@@ -15,75 +15,73 @@ public class MapParser {
 		try  {
 			
 			InputStream inputStream = ClassLoader.getSystemResourceAsStream(fileName);
-			Scanner scanner = new Scanner(inputStream);
-			
-			Map map = new Map();
-			
-			
-			while (scanner.hasNextLine()) {
-				String header = scanner.nextLine().trim();
-				if (header.equals("<Map>")) {
-					List<List<Integer>> tiles = new ArrayList<>();	
-					
-					while (scanner.hasNextLine()) {
-						String line = scanner.nextLine().trim();
-						if (line.equals("")) break;
+			try (Scanner scanner = new Scanner(inputStream)) {
+				Map map = new Map();
+				while (scanner.hasNextLine()) {
+					String header = scanner.nextLine().trim();
+					if (header.equals("<Map>")) {
+						List<List<Integer>> tiles = new ArrayList<>();	
 						
-						String[] values = line.split(",");
-						List<Integer> row = new ArrayList<>();
-						for (String value : values) {
-							row.add(Integer.parseInt(value.trim()));
+						while (scanner.hasNextLine()) {
+							String line = scanner.nextLine().trim();
+							if (line.equals("")) break;
+							
+							String[] values = line.split(",");
+							List<Integer> row = new ArrayList<>();
+							for (String value : values) {
+								row.add(Integer.parseInt(value.trim()));
+							}
+							tiles.add(row);
 						}
-						tiles.add(row);
-					}
-					
-					map.setTiles(tiles);
-				}  else if (header.equals("<ZoomOutScaleLimit>")) {
-					Double zoomOutScaleLimit = Double.valueOf(scanner.nextLine().trim());
-					
-					map.setZoomOutScaleLimit(zoomOutScaleLimit);
-				}  else if (header.equals("<ZoomInScaleLimit>")) {
-					Double zoomInScaleLimit = Double.valueOf(scanner.nextLine().trim());
-					
-					map.setZoomInScaleLimit(zoomInScaleLimit);
-				} else if (header.equals("<Player>")) {
-					String line = scanner.nextLine().trim();
-					String[] values = line.split(",");
-					int posX = Integer.parseInt(values[0].trim());
-					int posY = Integer.parseInt(values[1].trim());
-					playerUnit.setMove(posX, posY);
-					
-					map.setPlayerUnit(playerUnit);
-				} else if (header.equals("<Enemy>")) {
-					List<EnemyUnit> enemyUnits = new ArrayList<>();	
-					
-					while (scanner.hasNextLine()) {
+						
+						map.setTiles(tiles);
+					}  else if (header.equals("<ZoomOutScaleLimit>")) {
+						Double zoomOutScaleLimit = Double.valueOf(scanner.nextLine().trim());
+						
+						map.setZoomOutScaleLimit(zoomOutScaleLimit);
+					}  else if (header.equals("<ZoomInScaleLimit>")) {
+						Double zoomInScaleLimit = Double.valueOf(scanner.nextLine().trim());
+						
+						map.setZoomInScaleLimit(zoomInScaleLimit);
+					} else if (header.equals("<Player>")) {
 						String line = scanner.nextLine().trim();
-						if (line.equals("")) break;
-						
 						String[] values = line.split(",");
-						EnemyUnit enemyUnit = getEnemyUnit(values[0].trim());
-						int posX = Integer.parseInt(values[1].trim());
-						int posY = Integer.parseInt(values[2].trim());
-						enemyUnit.setMove(posX, posY);
+						int posX = Integer.parseInt(values[0].trim());
+						int posY = Integer.parseInt(values[1].trim());
+						playerUnit.setMove(posX, posY);
 						
-						enemyUnits.add(enemyUnit);
+						map.setPlayerUnit(playerUnit);
+					} else if (header.equals("<Enemy>")) {
+						List<EnemyUnit> enemyUnits = new ArrayList<>();	
+						
+						while (scanner.hasNextLine()) {
+							String line = scanner.nextLine().trim();
+							if (line.equals("")) break;
+							
+							String[] values = line.split(",");
+							EnemyUnit enemyUnit = getEnemyUnit(values[0].trim());
+							int posX = Integer.parseInt(values[1].trim());
+							int posY = Integer.parseInt(values[2].trim());
+							enemyUnit.setMove(posX, posY);
+							
+							enemyUnits.add(enemyUnit);
+						}
+						
+						map.setEnemyUnit(enemyUnits);
+					} else if (header.equals("<Treasure>")) {
+						String line = scanner.nextLine().trim();
+						String[] values = line.split(",");
+						int posX = Integer.parseInt(values[0].trim());
+						int posY = Integer.parseInt(values[1].trim());
+						TreasureUnit t = new TreasureUnit();
+						t.setMove(posX, posY);
+						
+						map.setTreasureUnit(t);
 					}
-					
-					map.setEnemyUnit(enemyUnits);
-				} else if (header.equals("<Treasure>")) {
-					String line = scanner.nextLine().trim();
-					String[] values = line.split(",");
-					int posX = Integer.parseInt(values[0].trim());
-					int posY = Integer.parseInt(values[1].trim());
-					TreasureUnit t = new TreasureUnit();
-					t.setMove(posX, posY);
-					
-					map.setTreasureUnit(t);
 				}
-			}
 
-			return map;
+				return map;
+			}
 			
 		} catch (Exception e) {
 			System.out.println("There was an error parsing the file: " + fileName);

@@ -5,10 +5,8 @@ import components.MyButton;
 import javafx.animation.Interpolator;
 import javafx.animation.ScaleTransition;
 import javafx.geometry.Pos;
-import javafx.scene.Cursor;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundImage;
 import javafx.scene.layout.BackgroundPosition;
@@ -16,11 +14,12 @@ import javafx.scene.layout.BackgroundRepeat;
 import javafx.scene.layout.BackgroundSize;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.media.AudioClip;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
-
-import unit.player.*;
+import unit.player.Azure;
+import unit.player.Crimson;
+import unit.player.PlayerUnit;
+import unit.player.Verdant;
 
 public class CharacterSelector extends VBox {
 	private HBox container;
@@ -92,15 +91,15 @@ public class CharacterSelector extends VBox {
 		scaleTransitionBack.setToY(1);
 		scaleTransitionBack.setInterpolator(Interpolator.EASE_BOTH);
 		
-		card.setOnMouseEntered((e) -> {
+		card.setOnMouseEntered((_) -> {
 			scaleTransition.play();
 		});
 		
-		card.setOnMouseExited((e) -> {
+		card.setOnMouseExited((_) -> {
 			scaleTransitionBack.play();
 		});
 		
-		card.setOnMouseClicked((e) -> {
+		card.setOnMouseClicked((_) -> {
 			GameUI gameUI = new GameUI();
 			Main.changeScene(gameUI);
 			gameUI.startGame(mapUrl, playerUnit);

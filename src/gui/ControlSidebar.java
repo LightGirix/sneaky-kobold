@@ -1,24 +1,15 @@
 package gui;
 
-import java.util.ArrayList;
 import java.util.Map;
 import java.util.TreeMap;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.BackgroundImage;
-import javafx.scene.layout.BackgroundPosition;
-import javafx.scene.layout.BackgroundRepeat;
-import javafx.scene.layout.BackgroundSize;
-import javafx.scene.layout.CornerRadii;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -119,7 +110,7 @@ public class ControlSidebar extends VBox {
 		
 		skillMap.put(sl, sum);
 
-		box.setOnMouseClicked((e) -> {
+		box.setOnMouseClicked((_) -> {
 			skillUsed = sum;
 			for (SkillUIManager a : skillMap.values()) {
 				a.box.setDisable(true);
@@ -127,7 +118,7 @@ public class ControlSidebar extends VBox {
 			GameLogic.getInstance().handlePlayerSkill(sl);
 		});
 		
-		box.setOnMouseEntered((e) -> {
+		box.setOnMouseEntered((_) -> {
 			box.setCursor(Cursor.HAND);
 		});
 	}

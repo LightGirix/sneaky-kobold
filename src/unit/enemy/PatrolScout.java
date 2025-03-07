@@ -15,8 +15,7 @@ public class PatrolScout extends EnemyUnit {
 
 	@Override
 	public ArrayList<MapSquare> getSeeableSquare(MapPane mapPane) {
-		int turn = GameLogic.getInstance().getGameTurnCount();
-		if (unseeableTurn >= turn) return new ArrayList<MapSquare>();
+		if (!isSeeable) return new ArrayList<MapSquare>();
 		
 		ArrayList<ArrayList<MapSquare>> all = mapPane.getAllCells();
 		ArrayList<MapSquare> tmp = new ArrayList<MapSquare>();
@@ -40,9 +39,9 @@ public class PatrolScout extends EnemyUnit {
 
 	@Override
 	public ArrayList<MapSquare> getMoveableSquare(MapPane mapPane) {
-		int turn = GameLogic.getInstance().getGameTurnCount();
-		if (unmovableTurn >= turn) return new ArrayList<MapSquare>();
+		if (!isMovable) return new ArrayList<MapSquare>();
 		
+		int turn = GameLogic.getInstance().getGameTurnCount();
 		ArrayList<ArrayList<MapSquare>> all = mapPane.getAllCells();
 		ArrayList<MapSquare> tmp = new ArrayList<MapSquare>();
 //		int[][] directions = {
@@ -66,7 +65,7 @@ public class PatrolScout extends EnemyUnit {
             
             if (newX >= 0 && newX < all.get(0).size() && newY >= 0 && newY < all.size()) {
             	MapSquare sq = all.get(newY).get(newX);
-            	if (sq.isPlayerValidMove()) {
+            	if (sq.isEnemyValidMove()) {
             		tmp.add(sq);
             	};
             }

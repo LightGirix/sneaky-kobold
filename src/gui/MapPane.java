@@ -68,7 +68,7 @@ public class MapPane extends Pane {
 			mouseY = event.getSceneY();
 		});
 
-		setOnMouseReleased((e) -> {
+		setOnMouseReleased((_) -> {
 			isMouseClick = false;
 		});
 
@@ -148,46 +148,6 @@ public class MapPane extends Pane {
 			gridPane.setTranslateX(getWidth() / 2 - gridPane.getWidth() / 2);
 			gridPane.setTranslateY(getHeight() / 2 - gridPane.getHeight() / 2);
 		});
-	}
-
-	private Bounds getNodePos(Node n) {
-		return n.localToScene(n.getBoundsInLocal());
-//		return new Point2D(boundsInScene.getMinX(), boundsInScene.getMinY());
-	}
-
-	private void ensureGridPanePosition() {
-		Bounds gp = getNodePos(gridPane);
-		Bounds p = getNodePos(this);
-
-		double offsetX = gridPane.getWidth() * (scaleFactor - 1) / 2;
-		double overflowX = (gridPane.getWidth() * scaleFactor) - this.getWidth();
-
-		if (this.getWidth() <= gridPane.getWidth() * scaleFactor) {
-			if (gp.getMinX() > p.getMinX()) {
-				gridPane.setTranslateX(offsetX);
-			} else if (gp.getMaxX() - p.getMaxX() < -0.1) {
-				gridPane.setTranslateX(offsetX - overflowX);
-			}
-		} else {
-			if (gp.getMinX() <= p.getMinX() || gp.getMaxX() >= p.getMaxX()) {
-				gridPane.setTranslateX(offsetX - ((gp.getMaxX() >= p.getMaxX()) ? overflowX : 0));
-			}
-		}
-
-		double offsetY = gridPane.getHeight() * (scaleFactor - 1) / 2;
-		double overflowY = (gridPane.getHeight() * scaleFactor) - this.getHeight();
-
-		if (this.getHeight() <= gridPane.getHeight() * scaleFactor) {
-			if (gp.getMinY() > p.getMinY()) {
-				gridPane.setTranslateY(offsetY);
-			} else if (gp.getMaxY() - p.getMaxY() < -0.1) {
-				gridPane.setTranslateY(offsetY - overflowY);
-			}
-		} else {
-			if (gp.getMinY() <= p.getMinY() || gp.getMaxY() >= p.getMaxY()) {
-				gridPane.setTranslateY(offsetY - ((gp.getMaxY() >= p.getMaxY()) ? overflowY : 0));
-			}
-		}
 	}
 
 	public GridPane getGridPane() {
@@ -307,7 +267,7 @@ public class MapPane extends Pane {
 		trans.setToY(ydiff / scaleFactor);
 		trans.play();
 
-		trans.setOnFinished((e) -> {
+		trans.setOnFinished((_) -> {
 			playerUnit.setTranslateX(0);
 			playerUnit.setTranslateY(0);
 			gridPane.getChildren().remove(playerUnit);
@@ -335,7 +295,7 @@ public class MapPane extends Pane {
 		trans.setToY(ydiff / scaleFactor); // Move to another position
 		trans.play();
 
-		trans.setOnFinished((e) -> {
+		trans.setOnFinished((_) -> {
 			enemyUnit.setTranslateX(0);
 			enemyUnit.setTranslateY(0);
 			gridPane.getChildren().remove(enemyUnit);
@@ -347,6 +307,48 @@ public class MapPane extends Pane {
 
 	public void setMouseClick(boolean isMouseClick) {
 		this.isMouseClick = isMouseClick;
+	}
+	
+	
+	// Uitls
+	private Bounds getNodePos(Node n) {
+		return n.localToScene(n.getBoundsInLocal());
+//		return new Point2D(boundsInScene.getMinX(), boundsInScene.getMinY());
+	}
+
+	private void ensureGridPanePosition() {
+		Bounds gp = getNodePos(gridPane);
+		Bounds p = getNodePos(this);
+
+		double offsetX = gridPane.getWidth() * (scaleFactor - 1) / 2;
+		double overflowX = (gridPane.getWidth() * scaleFactor) - this.getWidth();
+
+		if (this.getWidth() <= gridPane.getWidth() * scaleFactor) {
+			if (gp.getMinX() > p.getMinX()) {
+				gridPane.setTranslateX(offsetX);
+			} else if (gp.getMaxX() - p.getMaxX() < -0.1) {
+				gridPane.setTranslateX(offsetX - overflowX);
+			}
+		} else {
+			if (gp.getMinX() <= p.getMinX() || gp.getMaxX() >= p.getMaxX()) {
+				gridPane.setTranslateX(offsetX - ((gp.getMaxX() >= p.getMaxX()) ? overflowX : 0));
+			}
+		}
+
+		double offsetY = gridPane.getHeight() * (scaleFactor - 1) / 2;
+		double overflowY = (gridPane.getHeight() * scaleFactor) - this.getHeight();
+
+		if (this.getHeight() <= gridPane.getHeight() * scaleFactor) {
+			if (gp.getMinY() > p.getMinY()) {
+				gridPane.setTranslateY(offsetY);
+			} else if (gp.getMaxY() - p.getMaxY() < -0.1) {
+				gridPane.setTranslateY(offsetY - overflowY);
+			}
+		} else {
+			if (gp.getMinY() <= p.getMinY() || gp.getMaxY() >= p.getMaxY()) {
+				gridPane.setTranslateY(offsetY - ((gp.getMaxY() >= p.getMaxY()) ? overflowY : 0));
+			}
+		}
 	}
 
 }

@@ -48,27 +48,32 @@ public abstract class PlayerUnit extends BaseUnit implements Moveable {
 		return tmp;
 	}
 
-	public TreeMap<SkillList, Skill> getSkillMap() {
-		return skillMap;
+	public Skill activateSkill(SkillList skillList, int turnCount) {
+		skillMap.get(skillList).activate(turnCount);
+		return skillMap.get(skillList);
 	}
-	
+
+	public void deactivateSkill(SkillList skillList) {
+		skillMap.get(skillList).deactivate();
+	}
+
 	public boolean isSkillActivated(SkillList skillList) {
 		if (!skillMap.containsKey(skillList)) return false;
 		return skillMap.get(skillList).isActivated();
 	}
-
-	public void activateSkill(SkillList skillList) {
-		skillMap.get(skillList).setActivated(true);
-	}
-
-	public void deactivateSkill(SkillList skillList) {
-		skillMap.get(skillList).setActivated(false);
-	}
-
-	public void deactivateAllSkill() {
-		for (SkillList sl : skillMap.keySet()) {
-			deactivateSkill(sl);
+	
+	public void updateSkillTurn() {
+		for (Skill sk : skillMap.values()) {
+			sk.updateSkillTurn();
 		}
+	}
+	
+	public Skill getSkill(SkillList skillList) {
+		return skillMap.get(skillList);
+	}
+	
+	public TreeMap<SkillList, Skill> getSkillMap() {
+		return skillMap;
 	}
 
 }

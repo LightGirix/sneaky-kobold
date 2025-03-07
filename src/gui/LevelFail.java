@@ -2,16 +2,10 @@ package gui;
 
 import Application.Main;
 import components.MyButton;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 
 public class LevelFail extends VBox {
@@ -67,11 +61,11 @@ public class LevelFail extends VBox {
                 "-fx-padding: 0px 40px;" +
                 "-fx-background-radius: 10px;");
 		
-		Restart.setOnMouseClicked((e) -> {
+		Restart.setOnMouseClicked((_) -> {
 			gameUI.restartGame();
 		});
 		
-		mainMenu.setOnMouseClicked((e) -> {
+		mainMenu.setOnMouseClicked((_) -> {
 			gameUI.stopBGM();
 			Main.changeScene(new MainMenu());
 		});
