@@ -68,7 +68,7 @@ public class MapPane extends Pane {
 			mouseY = event.getSceneY();
 		});
 
-		setOnMouseReleased((_) -> {
+		setOnMouseReleased((e) -> {
 			isMouseClick = false;
 		});
 
@@ -267,7 +267,7 @@ public class MapPane extends Pane {
 		trans.setToY(ydiff / scaleFactor);
 		trans.play();
 
-		trans.setOnFinished((_) -> {
+		trans.setOnFinished((e) -> {
 			playerUnit.setTranslateX(0);
 			playerUnit.setTranslateY(0);
 			gridPane.getChildren().remove(playerUnit);
@@ -295,7 +295,7 @@ public class MapPane extends Pane {
 		trans.setToY(ydiff / scaleFactor); // Move to another position
 		trans.play();
 
-		trans.setOnFinished((_) -> {
+		trans.setOnFinished((e) -> {
 			enemyUnit.setTranslateX(0);
 			enemyUnit.setTranslateY(0);
 			gridPane.getChildren().remove(enemyUnit);

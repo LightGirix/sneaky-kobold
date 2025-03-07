@@ -14,14 +14,14 @@ public class MyButton extends Button {
 		
 		AudioClip hoverSound = new AudioClip(ClassLoader.getSystemResource(HOVER_SFX).toExternalForm());
 		
-		addEventHandler(MouseEvent.MOUSE_ENTERED, (_) -> {
+		addEventHandler(MouseEvent.MOUSE_ENTERED, (e) -> {
 			setCursor(Cursor.HAND);
 			hoverSound.play();
 		});
 		
 		AudioClip selectSound = new AudioClip(ClassLoader.getSystemResource(SELECT_SFX).toExternalForm());
 		
-		addEventHandler(MouseEvent.MOUSE_CLICKED, (_) -> {
+		addEventHandler(MouseEvent.MOUSE_CLICKED, (e) -> {
 			selectSound.play();
 		});
 	}

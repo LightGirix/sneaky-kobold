@@ -91,15 +91,15 @@ public class CharacterSelector extends VBox {
 		scaleTransitionBack.setToY(1);
 		scaleTransitionBack.setInterpolator(Interpolator.EASE_BOTH);
 		
-		card.setOnMouseEntered((_) -> {
+		card.setOnMouseEntered((e) -> {
 			scaleTransition.play();
 		});
 		
-		card.setOnMouseExited((_) -> {
+		card.setOnMouseExited((e) -> {
 			scaleTransitionBack.play();
 		});
 		
-		card.setOnMouseClicked((_) -> {
+		card.setOnMouseClicked((e) -> {
 			GameUI gameUI = new GameUI();
 			Main.changeScene(gameUI);
 			gameUI.startGame(mapUrl, playerUnit);

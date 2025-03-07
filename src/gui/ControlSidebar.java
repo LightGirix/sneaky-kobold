@@ -110,7 +110,7 @@ public class ControlSidebar extends VBox {
 		
 		skillMap.put(sl, sum);
 
-		box.setOnMouseClicked((_) -> {
+		box.setOnMouseClicked((e) -> {
 			skillUsed = sum;
 			for (SkillUIManager a : skillMap.values()) {
 				a.box.setDisable(true);
@@ -118,7 +118,7 @@ public class ControlSidebar extends VBox {
 			GameLogic.getInstance().handlePlayerSkill(sl);
 		});
 		
-		box.setOnMouseEntered((_) -> {
+		box.setOnMouseEntered((e) -> {
 			box.setCursor(Cursor.HAND);
 		});
 	}
@@ -133,7 +133,6 @@ public class ControlSidebar extends VBox {
 	public void onNewTurn() { // + count turn
 		if (skillUsed != null) {
 			skillUsed.setCooldown(skillUsed.skill.getCooldown() + 1);
-			System.out.println(skillUsed.cooldownleft);
 		}
 		
 		skillUsed = null;

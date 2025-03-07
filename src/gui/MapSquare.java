@@ -90,11 +90,11 @@ public class MapSquare extends StackPane {
 				.setBackground(new Background(new BackgroundFill(Color.DARKGRAY, CornerRadii.EMPTY, Insets.EMPTY)));
 		overlayGray.setVisible(false);
 
-		setOnMouseEntered((_) -> {
+		setOnMouseEntered((e) -> {
 			setCursor(Cursor.HAND);
 		});
 
-		setOnMousePressed((_) -> {
+		setOnMousePressed((e) -> {
 			mapPane.setMouseClick(true);
 		});
 

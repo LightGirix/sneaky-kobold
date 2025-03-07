@@ -98,13 +98,13 @@ public class LevelSelector extends VBox {
 		
 		AudioClip hoverSound = new AudioClip(ClassLoader.getSystemResource(HOVER_SFX).toExternalForm());
 		
-		box.setOnMouseEntered((_) -> {
+		box.setOnMouseEntered((e) -> {
 			box.setCursor(Cursor.HAND);
 			hoverSound.play();
 		});
 		
 		
-		box.setOnMouseClicked((_) -> onSelectHandler(mapUrl));
+		box.setOnMouseClicked((e) -> onSelectHandler(mapUrl));
 		
 		AnchorPane.setTopAnchor(text, 0.0);
 		AnchorPane.setLeftAnchor(text, -30.0);
